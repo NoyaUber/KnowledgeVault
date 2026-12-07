@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../api";
+import { MarkdownView } from "./MarkdownView";
 
 export function SearchTab() {
   const [query, setQuery] = useState("");
@@ -7,6 +8,7 @@ export function SearchTab() {
   const [tags, setTags] = useState("");
   const [collection, setCollection] = useState("");
   const [collections, setCollections] = useState([]);
+  const [showMarkdown, setShowMarkdown] = useState(true);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
@@ -44,7 +46,18 @@ export function SearchTab() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Semantic Search</h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Semantic Search</h2>
+        <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={showMarkdown}
+            onChange={(e) => setShowMarkdown(e.target.checked)}
+            className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+          />
+          Render markdown
+        </label>
+      </div>
 
       <form onSubmit={handleSearch} className="space-y-4 mb-6">
         <div>
@@ -160,9 +173,13 @@ export function SearchTab() {
                   ))}
                 </div>
               )}
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                {r.content}
-              </p>
+              {showMarkdown ? (
+                <MarkdownView>{r.content}</MarkdownView>
+              ) : (
+                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                  {r.content}
+                </p>
+              )}
             </div>
           ))}
         </div>
