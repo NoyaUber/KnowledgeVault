@@ -28,6 +28,8 @@ class DocumentInfo(BaseModel):
     file_size: int
     chunk_count: int
     uploaded_at: datetime
+    tags: list[str] = Field(default_factory=list)
+    collection: str | None = None
 
 
 class UploadResponse(BaseModel):
@@ -44,6 +46,7 @@ class DocumentListResponse(BaseModel):
 
     total: int
     documents: list[DocumentInfo]
+    tags: list[str] = Field(default_factory=list)
 
 
 # ==========================================
@@ -56,6 +59,7 @@ class SearchRequest(BaseModel):
 
     query: str = Field(..., min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=50)
+    tags: list[str] | None = Field(default=None, description="Filter results to any of these tags")
 
 
 class SearchResult(BaseModel):

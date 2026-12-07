@@ -31,10 +31,14 @@ class RAGEngine:
         # Generate query embedding
         query_embedding = get_query_embedding(request.query)
 
-        # Search vector store
+        # ponytail: ChromaDB metadata can't store lists/None, and has no substring
+        # filter on string metadata. So tags are stored comma-joined and filtered in
+        # Python. Over-fetch by 4x when filtering. Upgrade to a real metadata index
+        # (e.g. a documents table) if this knowledge base grows past a few thousand docs.
+        fetch_n = request.limit * 4 if request.tags else request.limit
         results = self.vector_store.search(
             query_embedding=query_embedding,
-            n_results=request.limit,
+            n_results=fetch_n,
         )
 
         # Parse results
@@ -55,6 +59,15 @@ class RAGEngine:
                         document_title=metadata.get("title") if metadata else None,
                     )
                 )
+
+        # Filter by tags in Python
+        if request.tags:
+            wanted = set(request.tags)
+            chunks = [
+                c for c in chunks
+                if wanted & set(str(c.metadata.get("tags", "")).split(","))
+            ]
+            chunks = chunks[: request.limit]
 
         combined_text = "\n\n---\n\n".join([c.content for c in chunks])
 
@@ -80,6 +93,22 @@ class RAGEngine:
         chunk_metadatas = []
         chunk_embeddings = []
 
+        # Normalize metadata for ChromaDB (no lists/None allowed in metadata values)
+        def normalize(meta: dict[str, Any] | None) -> dict[str, Any]:
+            out = {}
+            if not meta:
+                return out
+            for k, v in meta.items():
+                if v is None:
+                    continue
+                if isinstance(v, list):
+                    out[k] = ",".join(str(x) for x in v)
+                else:
+                    out[k] = v
+            return out
+
+        base_meta = normalize(metadata)
+
         for chunk in chunks:
             chunk_id = str(uuid.uuid4())
             chunk_ids.append(chunk_id)
@@ -89,7 +118,7 @@ class RAGEngine:
                 "chunk_index": chunk.index,
                 "start_char": chunk.start_char,
                 "end_char": chunk.end_char,
-                **(metadata or {}),
+                **base_meta,
             }
             chunk_metadatas.append(meta)
 

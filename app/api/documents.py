@@ -24,11 +24,14 @@ router = APIRouter(prefix="/api/documents", tags=["documents"])
 async def upload_document(
     file: UploadFile = File(...),
     title: str | None = None,
+    tags: str | None = None,
+    collection: str | None = None,
 ) -> UploadResponse:
     """
     Upload and process a document.
 
     Supported formats: PDF, TXT, Markdown
+    Tags: comma-separated string (e.g., "python,tutorial,ml")
     """
     # Validate file type
     filename = file.filename or "unknown"
@@ -42,6 +45,11 @@ async def upload_document(
 
     # Generate title if not provided
     doc_title = title or Path(filename).stem
+
+    # Parse tags
+    tag_list = []
+    if tags:
+        tag_list = [t.strip() for t in tags.split(',') if t.strip()]
 
     # Save file
     upload_dir = settings.get_upload_dir()
@@ -69,7 +77,12 @@ async def upload_document(
         chunks_created = rag.add_document(
             title=doc_title,
             content=text,
-            metadata={"filename": filename, "file_size": file_size},
+            metadata={
+                "filename": filename, 
+                "file_size": file_size,
+                "tags": tag_list,
+                "collection": collection,
+            },
         )
 
         doc_info = DocumentInfo(
@@ -81,6 +94,8 @@ async def upload_document(
             uploaded_at=__import__("datetime").datetime.now(
                 __import__("datetime").timezone.utc
             ),
+            tags=tag_list,
+            collection=collection,
         )
 
         return UploadResponse(
