@@ -88,7 +88,9 @@ async def chat_with_documents(request: ChatRequest) -> ChatResponse:
             question=request.question,
             answer=answer,
             sources=sources,
-            model_used="local-embeddings",
+            model_used=(
+                settings.ollama_model if request.use_llm else "extractive"
+            ),
         )
 
     except Exception as e:

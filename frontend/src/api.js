@@ -37,11 +37,11 @@ export const api = {
       body: JSON.stringify({ query, limit, tags, collection }),
     }),
 
-  chat: (question, nContext = 5) =>
+  chat: (question, { useLlm = false, nContext = 5 } = {}) =>
     request("/api/search/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, n_context: nContext }),
+      body: JSON.stringify({ question, n_context: nContext, use_llm: useLlm }),
     }),
 
   // Notion

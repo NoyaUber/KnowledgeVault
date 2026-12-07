@@ -7,6 +7,7 @@ export function ChatTab() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [history, setHistory] = useState([]);
+  const [useLlm, setUseLlm] = useState(false);
 
   async function handleAsk(e) {
     e.preventDefault();
@@ -16,7 +17,7 @@ export function ChatTab() {
     setError(null);
 
     try {
-      const res = await api.chat(question);
+      const res = await api.chat(question, { use_llm: useLlm });
       setHistory([...history, { question, ...res }]);
       setResult(res);
       setQuestion("");
@@ -30,6 +31,19 @@ export function ChatTab() {
   return (
     <div className="max-w-4xl mx-auto">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">RAG Chat</h2>
+
+      {/* LLM toggle */}
+      <div className="mb-4 flex items-center space-x-2">
+        <input
+          type="checkbox"
+          checked={useLlm}
+          onChange={(e) => setUseLlm(e.target.checked)}
+          className="rounded border-indigo-600 bg-indigo-600 p-1.5 shadow-sm"
+        />
+        <span className="text-sm text-gray-600 dark:text-gray-400">
+          {useLlm ? "LLM (Ollama)" : "Extractive"}
+        </span>
+      </div>
 
       {/* History */}
       {history.length > 0 && (

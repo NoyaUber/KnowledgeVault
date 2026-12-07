@@ -167,7 +167,7 @@ CHUNK_OVERLAP=50
 - [x] Collections/folders
 - [x] Tags and metadata
 - [x] Export functionality
-- [ ] Local LLM integration (Ollama)
+- [x] Local LLM integration (Ollama)
 - [ ] Multi-user support
 
 ## Development

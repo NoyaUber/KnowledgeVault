@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.core import get_embeddings, get_query_embedding, get_vector_store
+from app.core.config import settings
 from app.models.schemas import ChatResponse, ChatSource, SearchRequest, SearchResult
 from app.services.chunker import chunk_text
 
@@ -187,12 +188,57 @@ class RAGEngine:
     def _generate_with_llm(
         self, question: str, context: SearchContext
     ) -> str:
-        """Generate answer using an LLM (placeholder)."""
-        # TODO: Implement with Ollama/OpenAI
-        return (
-            f"LLM integration not yet implemented. "
-            f"Here are the relevant excerpts:\n\n{context.combined_text}"
+        """Generate answer using an LLM via Ollama."""
+        if not context.chunks:
+            return (
+                "I couldn't find any relevant information in your documents "
+                "to answer this question."
+            )
+
+        if not settings.ollama_base_url or not settings.ollama_model:
+            return (
+                "Ollama not configured. Set OLLAMA_BASE_URL and OLLAMA_MODEL "
+                "in .env, or use extractive mode (use_llm=false).\n\n"
+                f"Relevant excerpts:\n\n{context.combined_text}"
+            )
+
+        # Build prompt with context
+        system = (
+            "You are a helpful assistant that answers questions based ONLY on "
+            "the provided context. If the context doesn't contain the answer, "
+            "say you don't know. Cite sources inline like [Source: Title]."
         )
+        user = (
+            f"Context:\n{context.combined_text}\n\n"
+            f"Question: {question}\n\n"
+            "Answer:"
+        )
+
+        import httpx
+
+        try:
+            resp = httpx.post(
+                f"{settings.ollama_base_url.rstrip('/')}/api/chat",
+                json={
+                    "model": settings.ollama_model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "stream": False,
+                    "options": {"temperature": 0.1, "num_predict": 512},
+                },
+                timeout=60.0,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            return data.get("message", {}).get("content", "").strip()
+        except Exception as e:
+            logger.error(f"Ollama request failed: {e}")
+            return (
+                f"Ollama error: {e}. Falling back to extractive mode.\n\n"
+                f"Relevant excerpts:\n\n{context.combined_text}"
+            )
 
 
 def get_rag_engine() -> RAGEngine:
