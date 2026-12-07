@@ -1,0 +1,42 @@
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, options);
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      detail = body.detail || detail;
+    } catch {
+      /* ignore non-JSON error bodies */
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+export const api = {
+  health: () => request("/api/health"),
+  stats: () => request("/api/stats"),
+
+  upload: (file, title) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (title) form.append("title", title);
+    return request("/api/documents/upload", { method: "POST", body: form });
+  },
+
+  search: (query, limit = 5) =>
+    request("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, limit }),
+    }),
+
+  chat: (question, nContext = 5) =>
+    request("/api/search/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, n_context: nContext }),
+    }),
+};

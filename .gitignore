@@ -60,9 +60,12 @@ data/chromadb/*
 .DS_Store
 Thumbs.db
 
-# Node (for frontend later)
+# Node / Frontend
 node_modules/
 .next/
 out/
 build/
 .turbo/
+frontend/dist/
+frontend/.env
+frontend/node_modules/
