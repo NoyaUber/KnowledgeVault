@@ -3,7 +3,7 @@ import { UploadTab } from "./components/UploadTab";
 import { SearchTab } from "./components/SearchTab";
 import { ChatTab } from "./components/ChatTab";
 import { NotionTab } from "./components/NotionTab";
-import { api } from "./api";
+import { api, API_BASE } from "./api";
 import "./App.css";
 
 export function App() {
@@ -53,6 +53,20 @@ export function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <a
+              href={`${API_BASE}/api/documents/export?format=json`}
+              className="text-xs px-2 py-1 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              title="Export knowledge base as JSON"
+            >
+              ⬇ JSON
+            </a>
+            <a
+              href={`${API_BASE}/api/documents/export?format=markdown`}
+              className="text-xs px-2 py-1 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              title="Export knowledge base as Markdown"
+            >
+              ⬇ MD
+            </a>
             <span
               className={`w-2 h-2 rounded-full ${
                 health?.status === "healthy" ? "bg-green-500" : "bg-red-500"

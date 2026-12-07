@@ -1,11 +1,13 @@
 """API routes for document management."""
 
+import json
 import logging
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from app.core.config import settings
 from app.core.vector_store import get_vector_store
@@ -141,6 +143,83 @@ async def list_collections() -> CollectionsResponse:
             CollectionInfo(name=c["name"], documents=c["documents"])
             for c in collections
         ]
+    )
+
+
+@router.get("/export")
+async def export_documents(format: str = "json") -> Response:
+    """Export the whole knowledge base as JSON or Markdown.
+
+    Rebuilds documents from stored chunks (sorted by chunk_index). Chunks that
+    share a title are merged — title is the document identity everywhere else.
+    """
+    data = get_vector_store().get_all_documents()
+    ids = data.get("ids") or []
+    texts = data.get("documents") or []
+    metas = data.get("metadatas") or []
+
+    grouped: dict[str, dict] = {}
+    for i in range(len(ids)):
+        meta = metas[i] or {}
+        title = meta.get("title") or "untitled"
+        entry = grouped.setdefault(
+            title,
+            {
+                "title": title,
+                "tags": [t for t in str(meta.get("tags", "")).split(",") if t],
+                "collection": meta.get("collection"),
+                "chunks": [],
+            },
+        )
+        if meta.get("collection") and not entry["collection"]:
+            entry["collection"] = meta.get("collection")
+        entry["chunks"].append((int(meta.get("chunk_index", 0)), texts[i] or ""))
+
+    documents = []
+    for entry in grouped.values():
+        entry["chunks"].sort(key=lambda c: c[0])
+        documents.append(
+            {
+                "title": entry["title"],
+                "tags": entry["tags"],
+                "collection": entry["collection"],
+                "content": "\n".join(c[1] for c in entry["chunks"]),
+            }
+        )
+    documents.sort(key=lambda d: d["title"])
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+
+    if format == "markdown":
+        parts = [f"# KnowledgeVault export ({stamp})\n"]
+        for doc in documents:
+            meta_bits = []
+            if doc["collection"]:
+                meta_bits.append(f"Collection: {doc['collection']}")
+            if doc["tags"]:
+                meta_bits.append("Tags: " + ", ".join(doc["tags"]))
+            parts.append(f"\n## {doc['title']}\n")
+            if meta_bits:
+                parts.append(f"*{' · '.join(meta_bits)}*\n")
+            parts.append(doc["content"] + "\n")
+        return Response(
+            content="\n".join(parts),
+            media_type="text/markdown; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="knowledgevault-{stamp}.md"'
+            },
+        )
+
+    payload = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "documents": documents,
+    }
+    return Response(
+        content=json.dumps(payload, indent=2, ensure_ascii=False),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="knowledgevault-{stamp}.json"'
+        },
     )
 
 
