@@ -18,6 +18,7 @@ async function request(path, options = {}) {
 export const api = {
   health: () => request("/api/health"),
   stats: () => request("/api/stats"),
+  collections: () => request("/api/documents/collections"),
 
   upload: (file, title, tags, collection) => {
     const form = new FormData();
@@ -28,11 +29,11 @@ export const api = {
     return request("/api/documents/upload", { method: "POST", body: form });
   },
 
-  search: (query, limit = 5, tags = null) =>
+  search: (query, limit = 5, tags = null, collection = null) =>
     request("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, limit, tags }),
+      body: JSON.stringify({ query, limit, tags, collection }),
     }),
 
   chat: (question, nContext = 5) =>

@@ -60,6 +60,20 @@ class SearchRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=50)
     tags: list[str] | None = Field(default=None, description="Filter results to any of these tags")
+    collection: str | None = Field(default=None, description="Filter results to this collection")
+
+
+class CollectionInfo(BaseModel):
+    """Collection metadata."""
+
+    name: str
+    documents: int
+
+
+class CollectionsResponse(BaseModel):
+    """Response for listing collections."""
+
+    collections: list[CollectionInfo]
 
 
 class SearchResult(BaseModel):

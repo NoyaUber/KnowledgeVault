@@ -8,7 +8,10 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
+from app.core.vector_store import get_vector_store
 from app.models.schemas import (
+    CollectionInfo,
+    CollectionsResponse,
     DocumentInfo,
     DocumentListResponse,
     UploadResponse,
@@ -126,6 +129,19 @@ async def list_documents() -> DocumentListResponse:
     # This would require maintaining a document index
     # For now, return empty list - could be enhanced with a DB
     return DocumentListResponse(total=0, documents=[])
+
+
+@router.get("/collections", response_model=CollectionsResponse)
+async def list_collections() -> CollectionsResponse:
+    """List all collections with document counts."""
+    vs = get_vector_store()
+    collections = vs.list_collections()
+    return CollectionsResponse(
+        collections=[
+            CollectionInfo(name=c["name"], documents=c["documents"])
+            for c in collections
+        ]
+    )
 
 
 @router.get("/{doc_id}", response_model=DocumentInfo)

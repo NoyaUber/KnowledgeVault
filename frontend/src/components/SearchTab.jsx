@@ -1,13 +1,28 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "../api";
 
 export function SearchTab() {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(5);
   const [tags, setTags] = useState("");
+  const [collection, setCollection] = useState("");
+  const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+
+  async function loadCollections() {
+    try {
+      const res = await api.collections();
+      setCollections(res.collections || []);
+    } catch (err) {
+      // silently ignore collection load failure
+    }
+  }
+
+  useEffect(() => {
+    loadCollections();
+  }, []);
 
   async function handleSearch(e) {
     e.preventDefault();
@@ -18,7 +33,7 @@ export function SearchTab() {
 
     try {
       const tagList = tags ? tags.split(",").map(t => t.trim()).filter(Boolean) : null;
-      const res = await api.search(query, limit, tagList);
+      const res = await api.search(query, limit, tagList, collection);
       setResults(res);
     } catch (err) {
       setError(err.message);
@@ -71,6 +86,24 @@ export function SearchTab() {
               placeholder="e.g. python"
               className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
             />
+          </div>
+
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Collection
+            </label>
+            <select
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            >
+              <option value="">All collections</option>
+              {collections.map((c) => (
+                <option key={c.name} value={c.name}>
+                  {c.name} ({c.documents})
+                </option>
+              ))}
+            </select>
           </div>
 
           <button

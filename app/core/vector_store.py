@@ -77,6 +77,25 @@ class VectorStore:
         """Get all documents in the store."""
         return self.collection.get(include=["documents", "metadatas"])
 
+    def list_collections(self) -> list[dict[str, Any]]:
+        """Return distinct collections with their document count (by title)."""
+        from collections import defaultdict
+
+        data = self.collection.get(include=["metadatas"])
+        metas = data.get("metadatas") or []
+        groups: dict[str, set[str]] = defaultdict(set)
+        for m in metas:
+            if not m:
+                continue
+            coll = m.get("collection")
+            if not coll:
+                continue
+            groups[coll].add(m.get("title") or "untitled")
+        return [
+            {"name": name, "documents": len(titles)}
+            for name, titles in sorted(groups.items())
+        ]
+
     def delete_document(self, doc_id: str) -> None:
         """Delete a document by ID."""
         self.collection.delete(ids=[doc_id])

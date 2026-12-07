@@ -35,7 +35,7 @@ class RAGEngine:
         # filter on string metadata. So tags are stored comma-joined and filtered in
         # Python. Over-fetch by 4x when filtering. Upgrade to a real metadata index
         # (e.g. a documents table) if this knowledge base grows past a few thousand docs.
-        fetch_n = request.limit * 4 if request.tags else request.limit
+        fetch_n = request.limit * 4 if (request.tags or request.collection) else request.limit
         results = self.vector_store.search(
             query_embedding=query_embedding,
             n_results=fetch_n,
@@ -60,6 +60,13 @@ class RAGEngine:
                     )
                 )
 
+        # Filter by collection in Python
+        if request.collection:
+            chunks = [
+                c for c in chunks
+                if str(c.metadata.get("collection", "")) == request.collection
+            ]
+
         # Filter by tags in Python
         if request.tags:
             wanted = set(request.tags)
@@ -67,6 +74,8 @@ class RAGEngine:
                 c for c in chunks
                 if wanted & set(str(c.metadata.get("tags", "")).split(","))
             ]
+
+        if request.tags or request.collection:
             chunks = chunks[: request.limit]
 
         combined_text = "\n\n---\n\n".join([c.content for c in chunks])
