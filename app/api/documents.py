@@ -4,7 +4,7 @@ import logging
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
@@ -23,9 +23,9 @@ router = APIRouter(prefix="/api/documents", tags=["documents"])
 @router.post("/upload", response_model=UploadResponse)
 async def upload_document(
     file: UploadFile = File(...),
-    title: str | None = None,
-    tags: str | None = None,
-    collection: str | None = None,
+    title: str | None = Form(None),
+    tags: str | None = Form(None),
+    collection: str | None = Form(None),
 ) -> UploadResponse:
     """
     Upload and process a document.

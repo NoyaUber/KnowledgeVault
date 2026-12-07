@@ -4,6 +4,8 @@ import { api } from "../api";
 export function UploadTab() {
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState("");
+  const [tags, setTags] = useState("");
+  const [collection, setCollection] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -17,10 +19,12 @@ export function UploadTab() {
     setResult(null);
 
     try {
-      const res = await api.upload(file, title || undefined);
+      const res = await api.upload(file, title || undefined, tags || undefined, collection || undefined);
       setResult(res);
       setFile(null);
       setTitle("");
+      setTags("");
+      setCollection("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -59,6 +63,34 @@ export function UploadTab() {
           />
         </div>
 
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Tags (optional)
+            </label>
+            <input
+              type="text"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="e.g. python, tutorial"
+              className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Collection (optional)
+            </label>
+            <input
+              type="text"
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              placeholder="e.g. work, personal"
+              className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={!file || loading}
@@ -82,6 +114,18 @@ export function UploadTab() {
             <div>Title: <strong>{result.document.title}</strong></div>
             <div>Chunks created: <strong>{result.chunks_created}</strong></div>
             <div>File size: <strong>{(result.document.file_size / 1024).toFixed(1)} KB</strong></div>
+            {result.document.tags?.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                Tags: {result.document.tags.map((t) => (
+                  <span key={t} className="px-2 py-0.5 bg-green-200 dark:bg-green-800 text-green-900 dark:text-green-100 text-xs rounded">
+                    #{t}
+                  </span>
+                ))}
+              </div>
+            )}
+            {result.document.collection && (
+              <div>Collection: <strong>{result.document.collection}</strong></div>
+            )}
           </div>
         </div>
       )}

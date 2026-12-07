@@ -19,18 +19,20 @@ export const api = {
   health: () => request("/api/health"),
   stats: () => request("/api/stats"),
 
-  upload: (file, title) => {
+  upload: (file, title, tags, collection) => {
     const form = new FormData();
     form.append("file", file);
     if (title) form.append("title", title);
+    if (tags) form.append("tags", tags);
+    if (collection) form.append("collection", collection);
     return request("/api/documents/upload", { method: "POST", body: form });
   },
 
-  search: (query, limit = 5) =>
+  search: (query, limit = 5, tags = null) =>
     request("/api/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, limit }),
+      body: JSON.stringify({ query, limit, tags }),
     }),
 
   chat: (question, nContext = 5) =>

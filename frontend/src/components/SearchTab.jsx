@@ -4,6 +4,7 @@ import { api } from "../api";
 export function SearchTab() {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(5);
+  const [tags, setTags] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
@@ -16,7 +17,8 @@ export function SearchTab() {
     setError(null);
 
     try {
-      const res = await api.search(query, limit);
+      const tagList = tags ? tags.split(",").map(t => t.trim()).filter(Boolean) : null;
+      const res = await api.search(query, limit, tagList);
       setResults(res);
     } catch (err) {
       setError(err.message);
@@ -54,6 +56,19 @@ export function SearchTab() {
               max="20"
               value={limit}
               onChange={(e) => setLimit(parseInt(e.target.value) || 5)}
+              className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            />
+          </div>
+
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Tags filter (optional)
+            </label>
+            <input
+              type="text"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="e.g. python"
               className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
             />
           </div>
@@ -100,6 +115,18 @@ export function SearchTab() {
                   {(r.score * 100).toFixed(1)}%
                 </span>
               </div>
+              {r.metadata?.tags && (
+                <div className="flex flex-wrap gap-1 mb-2">
+                  {String(r.metadata.tags).split(",").filter(Boolean).map((t) => (
+                    <span
+                      key={t}
+                      className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded"
+                    >
+                      #{t}
+                    </span>
+                  ))}
+                </div>
+              )}
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                 {r.content}
               </p>
