@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KnowledgeVault Extension Settings</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystem, "Segoe UI", Roboto, sans-serif;
+      max-width: 560px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #333;
+    }
+    h2 { margin-bottom: 4px; }
+    p.sub { color: #666; font-size: 13px; margin-top: 0; }
+    label { display: block; font-weight: 600; font-size: 13px; margin: 20px 0 6px; }
+    input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    input:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
+    button {
+      margin-top: 22px;
+      padding: 9px 18px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    .status { margin-top: 12px; font-size: 13px; min-height: 18px; }
+    .hint { font-size: 12px; color: #888; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h2>KnowledgeVault Settings</h2>
+  <p class="sub">Configure your KnowledgeVault backend and capture behaviour.</p>
+
+  <label for="api-url">Backend API URL</label>
+  <input type="url" id="api-url" placeholder="https://your-backend.up.railway.app">
+  <div class="hint">No trailing slash. Leave empty to use the default public instance.</div>
+
+  <label for="max-chars">Max characters per capture</label>
+  <input type="number" id="max-chars" min="1000" max="50000" step="1000">
+  <div class="hint">Content longer than this is truncated before upload.</div>
+
+  <button id="save">Save Settings</button>
+  <div class="status" id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

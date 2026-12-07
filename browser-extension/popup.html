@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnowledgeVault Save</title>
+  <style>
+    body {
+      min-width: 240px;
+      font-family: -apple-system, BlinkMacSystem, "Segoe UI", Roboto, sans-serif;
+      padding: 12px 16px;
+      background: #f8f9fa;
+      color: #333;
+    }
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .info {
+      background: #f1f3f4;
+      border-radius: 4px;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 12px;
+      color: #555;
+      white-space: pre-wrap;
+    }
+    .button {
+      width: 100%;
+      padding: 8px 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .button:hover {
+      background: #2563eb;
+    }
+    .button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3>KnowledgeVault</h3>
+    <div class="info" id="page-info">Loading page info...</div>
+    <button class="button" id="save-btn">Save Page</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
