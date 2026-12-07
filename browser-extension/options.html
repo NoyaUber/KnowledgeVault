@@ -51,8 +51,21 @@
   <input type="number" id="max-chars" min="1000" max="50000" step="1000">
   <div class="hint">Content longer than this is truncated before upload.</div>
 
+  <label for="default-tags">Default tags (comma-separated)</label>
+  <input type="text" id="default-tags" placeholder="e.g. inbox, web">
+  <div class="hint">Applied to every capture unless the popup overrides it.</div>
+
+  <label for="default-collection">Default collection</label>
+  <input type="text" id="default-collection" placeholder="e.g. inbox">
+  <div class="hint">Groups captures on the backend. Leave empty for none.</div>
+
   <button id="save">Save Settings</button>
   <div class="status" id="status"></div>
+
+  <h3 style="margin-top:32px;font-size:15px;">Offline queue</h3>
+  <p class="sub" id="queue-info">Checking...</p>
+  <button id="sync-now" style="background:#6b7280;">Sync queued captures</button>
+  <div class="status" id="sync-status"></div>
 
   <script src="options.js"></script>
 </body>

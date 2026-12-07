@@ -160,13 +160,13 @@ CHUNK_OVERLAP=50
 - [x] Text chunking and embedding
 - [x] Semantic search API
 - [x] RAG chat endpoint
-- [ ] React frontend
-- [ ] Browser extension for web capture
-- [ ] Notion import
-- [ ] Markdown preview
-- [ ] Collections/folders
-- [ ] Tags and metadata
-- [ ] Export functionality
+- [x] React frontend
+- [x] Browser extension for web capture
+- [x] Notion import
+- [x] Markdown preview
+- [x] Collections/folders
+- [x] Tags and metadata
+- [x] Export functionality
 - [ ] Local LLM integration (Ollama)
 - [ ] Multi-user support
 

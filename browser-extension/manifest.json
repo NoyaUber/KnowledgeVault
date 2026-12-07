@@ -21,7 +21,8 @@
     "scripting",
     "storage",
     "contextMenus",
-    "notifications"
+    "notifications",
+    "alarms"
   ],
   "options_page": "options.html",
   "commands": {

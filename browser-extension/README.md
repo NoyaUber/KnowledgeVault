@@ -78,8 +78,8 @@ browser-extension/
 
 **Phase 1:** ✅ Foundation (manifest, popup, basic extraction)  
 **Phase 2:** ✅ Context menu, options page, improved extraction, notifications  
-**Phase 3:** Selection capture improvements, keyboard shortcuts  
-**Phase 4:** Offline queue (IndexedDB), batch sync, tags/collections
+**Phase 3:** ✅ Selection capture improvements, keyboard shortcuts  
+**Phase 4:** ✅ Offline queue (IndexedDB), batch sync, tags/collections
 
 ## Development
 
