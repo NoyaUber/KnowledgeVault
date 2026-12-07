@@ -10,8 +10,44 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
   }
   if (request.action === 'extractSelection') {
-    sendResponse({ content: String(window.getSelection()), title: document.title, url: location.href });
+    sendResponse({ content: extractSelection(), title: document.title, url: location.href });
   }
+
+function extractSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return '';
+  const range = sel.getRangeAt(0);
+  const text = sel.toString().trim();
+  if (!text) return '';
+
+  // ponytail: try to find nearest heading ancestor for section context
+  let container = range.commonAncestorContainer;
+  if (container.nodeType === Node.TEXT_NODE) container = container.parentElement;
+
+  let heading = '';
+  let el = container;
+  while (el && el !== document.body) {
+    const prev = el.previousElementSibling;
+    if (prev && /^h[1-6]$/i.test(prev.tagName)) {
+      heading = prev.textContent.trim();
+      break;
+    }
+    // also check ancestors
+    let sibling = el.parentElement;
+    while (sibling) {
+      const prevSib = sibling.previousElementSibling;
+      if (prevSib && /^h[1-6]$/i.test(prevSib.tagName)) {
+        heading = prevSib.textContent.trim();
+        break;
+      }
+      sibling = sibling.parentElement;
+    }
+    if (heading) break;
+    el = el.parentElement;
+  }
+
+  return heading ? `> **Section:** ${heading}\n\n${text}` : text;
+}
   return true; // Keep channel open for async response
 });
 

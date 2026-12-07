@@ -24,6 +24,22 @@
     "notifications"
   ],
   "options_page": "options.html",
+  "commands": {
+    "save-page": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Save current page to KnowledgeVault"
+    },
+    "save-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+X",
+        "mac": "Command+Shift+X"
+      },
+      "description": "Save selected text to KnowledgeVault"
+    }
+  },
   "host_permissions": [
     "https://*/*",
     "http://*/*"

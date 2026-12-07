@@ -33,6 +33,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
 });
 
+// Handle keyboard shortcuts
+chrome.commands.onCommand.addListener((command) => {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (!tabs || !tabs[0]) return;
+    const tabId = tabs[0].id;
+    if (command === 'save-page') {
+      savePage(tabId);
+    } else if (command === 'save-selection') {
+      saveSelection(tabId);
+    }
+  });
+});
+
 // Handle messages from popup and content scripts
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'incrementBadge') {
