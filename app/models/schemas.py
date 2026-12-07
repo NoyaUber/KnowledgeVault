@@ -146,3 +146,57 @@ class StatsResponse(BaseModel):
     embedding_model: str
     chunk_size: int
     chunk_overlap: int
+
+
+# ==========================================
+# Notion Integration Models
+# ==========================================
+
+
+class NotionStatusResponse(BaseModel):
+    """Connection status of the Notion integration."""
+
+    configured: bool
+    connected: bool
+    workspace_name: str | None = None
+
+
+class NotionPageInfo(BaseModel):
+    """A Notion page available for import."""
+
+    id: str
+    title: str
+    url: str | None = None
+    last_edited_time: str | None = None
+
+
+class NotionPagesResponse(BaseModel):
+    """List of importable Notion pages."""
+
+    pages: list[NotionPageInfo]
+
+
+class NotionImportRequest(BaseModel):
+    """Request to import selected Notion pages."""
+
+    page_ids: list[str] = Field(..., min_length=1)
+    collection: str | None = None
+    tags: list[str] | None = Field(default_factory=lambda: ["notion"])
+
+
+class NotionImportResult(BaseModel):
+    """Result of importing one page."""
+
+    page_id: str
+    title: str | None = None
+    success: bool
+    chunks_created: int = 0
+    error: str | None = None
+
+
+class NotionImportResponse(BaseModel):
+    """Result of a Notion import batch."""
+
+    imported: int
+    failed: int
+    results: list[NotionImportResult]

@@ -36,8 +36,17 @@ class Settings(BaseSettings):
     ollama_base_url: str | None = Field(default=None)
     ollama_model: str | None = Field(default=None)
 
+    # Notion integration (OAuth)
+    notion_client_id: str | None = Field(default=None)
+    notion_client_secret: str | None = Field(default=None)
+    notion_redirect_uri: str | None = Field(default=None)
+
+    # Frontend origin (for OAuth redirect back)
+    frontend_url: str = Field(default="http://localhost:5173")
+
     # Paths
     upload_dir: Path = Field(default=Path("./data/uploads"))
+    integration_data_dir: Path = Field(default=Path("./data/integrations"))
 
     def get_upload_dir(self) -> Path:
         """Ensure upload directory exists and return path."""

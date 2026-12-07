@@ -1,4 +1,5 @@
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+export { API_BASE };
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, options);
@@ -42,4 +43,16 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, n_context: nContext }),
     }),
+
+  // Notion
+  notionStatus: () => request("/api/integrations/notion/status"),
+  notionPages: () => request("/api/integrations/notion/pages"),
+  notionImport: (pageIds, collection, tags) =>
+    request("/api/integrations/notion/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ page_ids: pageIds, collection, tags }),
+    }),
+  notionDisconnect: () =>
+    request("/api/integrations/notion/disconnect", { method: "POST" }),
 };

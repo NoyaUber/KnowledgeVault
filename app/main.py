@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.documents import router as documents_router
+from app.api.integrations import router as integrations_router
 from app.api.search import router as search_router
 from app.core.config import settings
 from app.core.vector_store import get_vector_store
@@ -59,6 +60,7 @@ app.add_middleware(
 # Include routers
 app.include_router(documents_router)
 app.include_router(search_router)
+app.include_router(integrations_router)
 
 
 @app.get("/", response_model=dict)

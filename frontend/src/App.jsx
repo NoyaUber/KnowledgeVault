@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { UploadTab } from "./components/UploadTab";
 import { SearchTab } from "./components/SearchTab";
 import { ChatTab } from "./components/ChatTab";
+import { NotionTab } from "./components/NotionTab";
 import { api } from "./api";
 import "./App.css";
 
@@ -33,6 +34,7 @@ export function App() {
               { id: "upload", label: "📤 Upload" },
               { id: "search", label: "🔍 Search" },
               { id: "chat", label: "💬 Chat" },
+              { id: "notion", label: "📓 Notion" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -67,6 +69,7 @@ export function App() {
         {activeTab === "upload" && <UploadTab />}
         {activeTab === "search" && <SearchTab />}
         {activeTab === "chat" && <ChatTab />}
+        {activeTab === "notion" && <NotionTab />}
       </main>
 
       <footer className="border-t border-gray-200 dark:border-gray-700 py-4">
